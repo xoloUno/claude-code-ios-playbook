@@ -1,0 +1,5 @@
+# Shell and Python sources keep LF line endings on every platform.
+# Git for Windows defaults to core.autocrlf=true, which would check these out with CRLF.
+# bash then fails on the scripts ("$'\r': command not found") and on their "#!" lines.
+*.sh text eol=lf
+*.py text eol=lf

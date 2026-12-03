@@ -77,13 +77,26 @@ each locale. Without one, the Siri phrases exist only in the development languag
   foreground taps (iOS 27.0 Simulator). Files that use `onAppIntentExecution` need
   `import AppIntents` next to SwiftUI. Never return `OpenURLIntent` with a custom scheme from
   a control: the URL is dropped.
-- **A button that must run through the app's own model** (Live Activity, Control Center):
-  a `LiveActivityIntent` runs in the app's process even when its button lives in the widget
-  extension, so one command path serves the app, Siri, the Lock Screen and Control Center.
-  Compile it into both targets and put its `perform` body behind an app-only compilation
-  condition (`SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) <APP>_APP"` on the app
-  target). An intent launch has no scene, so work a `.task` starts (StoreKit listener, store
-  load) must also be reachable from the intent, through an idempotent `start()`.
+- **A button that must run through the app's own model:** a plain `AppIntent` from a widget
+  or control runs in the widget extension. Two system intent types run in the app's process
+  even when the button lives in the extension, so one command path serves the app, Siri, the
+  Lock Screen and Control Center. Pick by where the button is:
+  - **On a Live Activity, or a button that starts one:** `LiveActivityIntent`.
+  - **On a Home Screen widget or a Control Center control:** `AudioPlaybackIntent`. iOS 27
+    hands a `LiveActivityIntent` from those to the Shortcuts runner, which waits 3 s after
+    `perform()` returns for a Live Activity to start, and the widget or control drops taps
+    until then. With `AudioPlaybackIntent` a widget press went from about 5 s to under 0.2 s
+    (iOS 27.3, Simulator and device). The conformance only picks the process: the app needn't
+    play audio. Not yet checked: whether it interrupts other audio playing on the phone.
+
+  Compile the intent into both targets and put its `perform` body behind an app-only
+  compilation condition (`SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) <APP>_APP"` on
+  the app target). An intent launch has no scene, so work a `.task` starts (StoreKit
+  listener, store load) must also be reachable from the intent, through an idempotent
+  `start()`.
+- To see where a press spends its time and which process runs it, on the Simulator:
+  `xcrun simctl spawn <UDID> log stream --level debug`, filtered to the `com.apple.shortcuts`
+  subsystem and chronod's `interactions` category.
 - Darwin notifications don't launch or resume a suspended app, so an extension-to-app relay
   built on them works only while the app is in the foreground.
 

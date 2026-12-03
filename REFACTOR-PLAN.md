@@ -675,8 +675,10 @@ the workflow output (run `wf_e73fd29f-ed9`).
       deferred until a second tvOS or multiplatform app. Curated again 2026-11-05 (#31–#75,
       45 entries, mostly Kendibah; APIs checked against the iOS 27.1 SDK): iOS pack and
       bootstrap fixes merged in #70, the core, deploy and delegation half in #71, and the
-      owner's decisions on #61 and #67 in #72. Run `/curate` when the inbox gets in the way
-      again.
+      owner's decisions on #61 and #67 in #72. Curated 2026-11-16 (#76–#126, plugin 1.6.0) and
+      2026-12-02 (#129 adopted into `app-intents.md`; #99 and the three website notes
+      discarded as covered or one project's own; no web pack for a single site). Run
+      `/curate` when the inbox gets in the way again.
     - Instruction budget: after the 1.5.1 round, Flara's `AGENTS.md` (37.1 KB) and c3d's
       (33.7 KB) are past Codex's 32 KiB default. The core block is at the top, so Codex
       drops the project's own tail. Trim each in its own project, on contact, as

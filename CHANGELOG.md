@@ -28,6 +28,28 @@ signal during multi-version skips.
 
 ---
 
+## 2026-12-02 — Widget and control buttons use `AudioPlaybackIntent`; inbox round
+
+No plugin version bump: installed plugins get this rule with the next release.
+
+- **`app-intents.md` corrected:** the rule sent every button that must run in the app's
+  process to `LiveActivityIntent`. On iOS 27 that makes a Home Screen widget or a Control
+  Center control drop taps for 3 s or more after each press, because the Shortcuts runner
+  waits for a Live Activity to start. Those buttons now use `AudioPlaybackIntent`;
+  `LiveActivityIntent` stays for buttons on a Live Activity and for ones that start one. The
+  rule also names the log filter that shows where a press spends its time. From inbox #129
+  (Kendibah, confirmed on a device).
+- **Inbox:** #99, #119, #121 and #122 discarded. `build-deploy.md` already records the
+  shotsmith gap in #99, and the three website notes belong to one project's web repo. #26
+  and #28 (tvOS) stay deferred.
+
+**Files affected:** `packs/ios/rules/app-intents.md`, `inbox.md`.
+
+**What to do in your project:** if a widget or Control Center button runs a
+`LiveActivityIntent` and never starts a Live Activity, change it to `AudioPlaybackIntent`.
+
+---
+
 ## 2026-11-16 — Plugin `v1.7.1` — the build gate uses the generic simulator destination
 
 Bumps `.claude-plugin/plugin.json` from `1.7.0` to `1.7.1`; the merge commit gets the tag

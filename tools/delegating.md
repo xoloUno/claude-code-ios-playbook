@@ -8,7 +8,8 @@ delegation batches (2026-10-28 → 11-02: Cursor's CLI on `grok-4.7-xhigh-fast`,
 
 - **Claude** plans, writes the briefs, keeps concurrency machinery and new Apple APIs, builds
   and tests every delegate's work, commits, opens PRs and merges.
-- **Delegates** write bounded code, each in its own git worktree outside the repo.
+- **Delegates** write bounded code, each in its own git worktree outside the repo, under
+  `~/dev/_worktrees/<project>/`.
 - **The merge review** (core "Second opinions") runs before every merge. Green delegate tests
   caught none of the defects merge reviews found in eight of nine PRs.
 - Default implementation to Cursor and keep Codex for reviews when the Codex quota is tight.

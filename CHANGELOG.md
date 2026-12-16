@@ -28,6 +28,25 @@ signal during multi-version skips.
 
 ---
 
+## 2026-12-16 — Claude implements by default; Cursor retired as a delegate
+
+No plugin version bump: installed plugins and composed projects get the core line with the next
+release.
+
+- **Core "Second opinions":** sessions implement the work themselves, and delegate to another
+  local agent only when the user asks.
+- **`tools/delegating.md`:** opt-in only. The Cursor default and launch recipe are gone; the
+  Codex recipe, the brief and the orchestrator chores stay. It now says that Codex's local and
+  GitHub reviews share one usage limit, so a PR gets one of them, not both.
+- The "Grok Bot" section is unchanged: that browser agent is still used for website UIs.
+
+**Files affected:** `core/agents-core.md`, `tools/delegating.md`.
+
+**What to do in your project:** re-render the core block with the next `/upgrade`. If the
+project-owned part of `AGENTS.md` names Cursor as an implementer or reviewer, change it by hand.
+
+---
+
 ## 2026-12-02 — Widget and control buttons use `AudioPlaybackIntent`; inbox round
 
 No plugin version bump: installed plugins get this rule with the next release.
@@ -257,6 +276,9 @@ the wrapper, copy `scripts/fastlane.sh` from a new bootstrap (or from this entry
 does the same job for `beta`.
 
 ## 2026-11-05 — Core: review fallback, stacked PRs, `[skip ci]`, delegation guide
+
+> **Partially superseded by:** 2026-12-16 — Claude implements by default; Cursor retired as a
+> delegate. Delegate only when the user asks, and ignore the Cursor launch recipe.
 
 The guardrail half of the 2026-11-05 inbox round (#42–#75).
 

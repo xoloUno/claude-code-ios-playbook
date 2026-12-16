@@ -34,8 +34,9 @@ No plugin version bump: the script runs from `$PLAYBOOK_HOME`.
 
 - **`tools/codex-review.sh`** no longer names a model. Reviews use the `model` in
   `~/.codex/config.toml`, or the CLI's own default when that isn't set. The old fixed model fell
-  behind, and some ChatGPT accounts refused it. Effort stays high, and `CODEX_MODEL` still picks
-  a model for one run.
+  behind, and some ChatGPT accounts refused it. `CODEX_MODEL` still picks a model for one
+  run.
+- **Effort is now medium**, as a trial; it was high. `CODEX_EFFORT=high` restores it for one run.
 
 **Files affected:** `tools/codex-review.sh`.
 

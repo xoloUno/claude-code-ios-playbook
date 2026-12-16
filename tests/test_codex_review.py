@@ -5,6 +5,7 @@ import stat
 import subprocess
 import tempfile
 import unittest
+import uuid
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "tools/codex-review.sh"
@@ -32,6 +33,7 @@ class CodexReviewModelTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.log = self.root / "state/reviews.tsv"
+        self.name = f"stub-{uuid.uuid4().hex}"  # parallel test runs share /private/tmp/codex-reviews
         self.stub = self.root / "codex"
         self.stub.write_text(STUB)
         self.stub.chmod(self.stub.stat().st_mode | stat.S_IXUSR)
@@ -40,7 +42,7 @@ class CodexReviewModelTests(unittest.TestCase):
     def review(self, model="", log=None, **env):
         clean = {k: v for k, v in os.environ.items() if not k.startswith("CODEX_")}
         result = subprocess.run(
-            ["bash", str(SCRIPT), str(self.root / "prompt.md"), "stub-test"],
+            ["bash", str(SCRIPT), str(self.root / "prompt.md"), self.name],
             capture_output=True, text=True, cwd=self.root,
             env={**clean, "CODEX_BIN": str(self.stub), "CODEX_HOME": str(self.root / "home"),
                  "CODEX_REVIEW_LOG": str(log or self.log), "STUB_MODEL": model, **env})
@@ -56,7 +58,7 @@ class CodexReviewModelTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("model=model-a effort=medium source=default", result.stdout)
         self.assertIn("_Reviewed by Codex: model-a, medium effort._", (self.out / "review.md").read_text())
-        self.assertEqual(self.rows(), [["stub-test", "model-a", "medium", "default"]])
+        self.assertEqual(self.rows(), [[self.name, "model-a", "medium", "default"]])
 
     def test_warns_only_when_the_default_changes(self):
         self.assertNotIn("changed", self.review("model-a").stdout)

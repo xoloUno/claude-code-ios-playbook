@@ -658,6 +658,10 @@ the workflow output (run `wf_e73fd29f-ed9`).
     #114. Flara, teewye, broadsheet and dachipari also moved Build Check to pull requests,
     which the new `build-deploy.md` rule assumes. Every core block equals
     `core/agents-core.md`.
+  - **App and website repos (2026-12-16).** Every app is two repos: `<app>-app` (private) and
+    `<app>-web` (public, on Cloudflare), created by `create-web.sh` from
+    `packs/ios/web-template/`. Plugin `v1.8.0` carries the rule. Flara, TeeWye, Kendibah and Dachi
+    Pari come into line in their own PRs. broadsheet-app is being archived, so rollouts skip it.
   - **On contact** (nothing to do until a project touches it):
     - `.xcode-version` in teewye and broadsheet, which still pin Xcode 26.3 in their
       workflows: copy flara-app #65 the next time either needs a new Xcode.

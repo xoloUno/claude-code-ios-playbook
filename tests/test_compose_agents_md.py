@@ -35,7 +35,8 @@ ENV["PLAYBOOK_HOME"] = "/fixture/playbook-home"
 # Composed files changed on purpose for unmarked (legacy) projects too: the canary's
 # instructions-file wording, R3 attribution fix, worklog format and one-sentence ASC
 # addition, the 2026-10-22 autonomy policy, and the 2026-10-28 single home for the inbox
-# entry format, and the 2026-11-05 and 2026-11-16 inbox rounds' iOS rule additions. Their exact contents are
+# entry format, the 2026-11-05 and 2026-11-16 inbox rounds' iOS rule additions, and the 2026-12-16 web repo
+# layout (legal-urls, preflight). Their exact contents are
 # pinned by LEGACY_FIXTURE.
 INTENDED_LEGACY_CHANGES = {
     os.path.join(".claude", "commands", n) for n in (
@@ -356,7 +357,7 @@ class ComposeAgentsMdTest(unittest.TestCase):
             "set -euo pipefail",
             'require_file() { [[ -f "$1" ]] || { echo "missing $1" >&2; exit 1; }; }',
             f'SCRIPT_DIR="{PLAYBOOK}"; APP_NAME=Demo; BUNDLE_ID=com.example.demo; REPO_NAME=demo-app',
-            'TEAM_ID=ABCDE12345',
+            'TEAM_ID=ABCDE12345; ORG=ExampleOrg; WEB_REPO=demo-web; WEB_URL=https://demo.example',
             *section])
         # bootstrap resolves the playbook from PLAYBOOK_HOME, as a real run does.
         r = subprocess.run(["bash", "-c", harness], cwd=p, capture_output=True,
@@ -367,6 +368,10 @@ class ComposeAgentsMdTest(unittest.TestCase):
         self.assertTrue(agents.startswith(b"# AGENTS.md \xe2\x80\x94 Demo\n"), agents[:60])
         self.assertNotIn(b"[APP_NAME]", agents)
         self.assertIn(b"**Team ID:** ABCDE12345\n", agents)
+        self.assertIn(b"**Website:** `../demo-web` (public repo `ExampleOrg/demo-web`, live at "
+                      b"https://demo.example)", agents)
+        for token in (b"[WEB_REPO]", b"[WEB_URL]", b"[ORG]"):
+            self.assertNotIn(token, agents)
         self.assertIn(BEGIN + b"\n" + self.body + END + b"\n", agents)
         rules = os.listdir(os.path.join(p, ".claude", "rules"))
         self.assertFalse(set(CORE_RULES) & set(rules), rules)

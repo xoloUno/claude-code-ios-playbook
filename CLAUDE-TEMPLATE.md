@@ -25,6 +25,10 @@ Read it fully before writing any code or suggesting architecture changes.
 **Team ID:** YOUR_TEAM_ID
 **Platform:** iOS 26+ (iPhone first, no iPad or Mac targets in v1)
 **Developer:** Solo indie dev, 2–5 hrs/week available
+**Website:** `../[WEB_REPO]` (public repo `[ORG]/[WEB_REPO]`, live at [WEB_URL]). The privacy policy,
+terms, support page, landing page and `apple-app-site-association` change there, never in this
+repo. Merging to its `main` publishes. This repo keeps only the links: `LegalURLs.swift`, the App
+Store metadata URLs and the associated-domains entitlement.
 **Goal:** [e.g. Ship focused v1 to App Store within N weeks, reach $X/month MRR]
 
 ### The Core Problem This App Solves

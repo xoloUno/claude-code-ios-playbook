@@ -28,6 +28,28 @@ signal during multi-version skips.
 
 ---
 
+## 2026-12-16 — Every app gets a public `<app>-web` repo
+
+No plugin version bump: nothing composed changes. The rule and the `AGENTS.md` pointer follow in
+the next entry.
+
+- **New `create-web.sh`** creates `<app>-web` next to the app from `packs/ios/web-template/`: the
+  landing and support page, privacy policy, terms, 404 page, `apple-app-site-association` and a
+  short `AGENTS.md`. Cloudflare Workers serves its `public/` folder. The script is local only;
+  `--publish` creates the public GitHub repo, and an agent needs the owner's OK to run it.
+- **`bootstrap.sh`** calls it in place of writing `web/` into the app repo, and stops if the web
+  folder already exists. The metadata URLs use `WEB_DOMAIN`, else the site's `workers.dev` address.
+- **New settings, all optional:** `WEB_DOMAIN` in `.env.project`; `WORKERS_SUBDOMAIN` and
+  `CONTACT_EMAIL` (the public support address) in `.env.playbook`.
+
+**Files affected:** `create-web.sh`, `packs/ios/web-template/`, `bootstrap.sh`, the `.env` examples,
+`getting-started.md`, `ios-project-playbook.md`.
+
+**What to do in your project:** nothing yet. An app with no web repo can get one with
+`create-web.sh <app-repo>`.
+
+---
+
 ## 2026-12-16 — Codex reviews use Codex's default model
 
 No plugin version bump: the script runs from `$PLAYBOOK_HOME`.

@@ -24,6 +24,11 @@ stops it with nothing written, so a deleted `packs/ios/rules/` can't produce a s
 rule-less project. A pack without the manifest is rejected. When a pack gains or drops a
 component, update its manifest in the same change.
 
+## Website template (`packs/ios/web-template/`)
+
+The starting files for an app's public `<app>-web` repo. `create-web.sh` copies them; compose
+never does, so they don't reach an app repo.
+
 ## Rules carved (Stage 1a, 2026-05-30)
 
 | Layer | Rules |

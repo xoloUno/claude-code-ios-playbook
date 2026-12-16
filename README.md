@@ -61,7 +61,8 @@ If you're brand new, start with `getting-started.md`.
 | File | What it does |
 |---|---|
 | **`ios-project-playbook.md`** | The main playbook. Covers bootstrap through post-launch monitoring. What Claude Code reads to understand your projects. |
-| **`bootstrap.sh`** | One-command project bootstrap script. Creates an Xcode project, Fastlane config, GitHub Actions workflows, linting, hooks, legal templates, and pushes to GitHub. |
+| **`bootstrap.sh`** | One-command project bootstrap script. Creates an Xcode project, Fastlane config, GitHub Actions workflows, linting, hooks, and pushes to GitHub. |
+| **`create-web.sh`** | Creates the app's public website repo, `<app>-web`, from `packs/ios/web-template/`. Bootstrap runs it; run it yourself for an existing app. |
 | **`getting-started.md`** | Step-by-step guide for first-time setup. Walks through prerequisites, creating your first project, and daily workflow. Start here if this is your first time. |
 | **`CLAUDE-TEMPLATE.md`** | Template for a new project's `AGENTS.md`. The bootstrap script generates `AGENTS.md` from it, links `CLAUDE.md` to it, and compose fills in its playbook core block. |
 | **`claude-code-plugins-setup.md`** | Guide for setting up Claude Code plugins and MCP servers for iOS development (XcodeBuildMCP, Apple's Xcode MCP bridge, etc.). |

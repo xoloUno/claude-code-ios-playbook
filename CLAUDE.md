@@ -53,6 +53,8 @@ unless they have an explicit managed-block contract.
   project-owned `settings.local.json` / `project.yml` / `command-profile.local.md`.
 - `bootstrap.sh` — scaffolds a brand-new iOS project. `CLAUDE-TEMPLATE.md` → the downstream
   project's `AGENTS.md`, born in the opted-in layout (not this file).
+- `create-web.sh` — creates an app's public website repo, `<app>-web`, from
+  `packs/ios/web-template/`. Bootstrap calls it; `--publish` puts the repo on GitHub and needs Erik.
 - **Bridges:** iOS apps = pinned submodule + composed copies (`compose-claude.sh`); non-iOS
   repos = live symlinks into this tree, plus the rendered core block once opted in
   (`bridge-symlink.sh`).

@@ -1,0 +1,15 @@
+// Cloudflare Workers settings. The Worker has no code: it only serves the files in public/.
+// The custom domain is added in the Cloudflare dashboard, not here, so a deploy can't move it.
+{
+  "name": "__WORKER_NAME__",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./public",
+    // Unknown paths get public/404.html with a 404 status.
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  // Workers Builds needs this block for pull request previews. Empty uses the defaults.
+  "previews": {}
+}

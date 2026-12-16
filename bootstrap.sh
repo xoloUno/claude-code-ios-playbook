@@ -58,6 +58,11 @@ if [[ -d "$PROJECT_DIR" ]]; then
   echo "❌ Directory '$PROJECT_DIR' already exists. Remove it or choose a different REPO_NAME."
   exit 1
 fi
+WEB_REPO="${REPO_NAME%-app}-web"
+if [[ -e "$PROJECT_PARENT/$WEB_REPO" ]]; then
+  echo "❌ '$PROJECT_PARENT/$WEB_REPO' already exists. Remove it or choose a different REPO_NAME."
+  exit 1
+fi
 echo "✓ All prerequisites met"
 
 echo "🚀 Bootstrapping $APP_NAME..."
@@ -915,64 +920,13 @@ jobs:
           KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
           security delete-keychain "$KEYCHAIN_PATH" 2>/dev/null || true
 RELEASE
-# --- Website and legal page templates ---
-# The app repo is private, and GitHub Pages serves private repos only on paid plans, so these
-# pages move into a public "<app>-web" repo (kendibah-app -> kendibah-web; see the manual steps
-# at the end and legal-urls.md). The metadata URLs below already point there.
-WEB_REPO="${REPO_NAME%-app}-web"
-mkdir -p web
-cat > web/index.html << LANDINGHTML
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>$APP_NAME</title>
-<style>body{font-family:-apple-system,system-ui;max-width:600px;margin:40px auto;padding:0 20px}a{color:#007AFF}</style>
-</head>
-<body>
-<h1>$APP_NAME</h1>
-<ul>
-  <li><a href="privacy.html">Privacy Policy</a></li>
-  <li><a href="terms.html">Terms of Service</a></li>
-</ul>
-</body>
-</html>
-LANDINGHTML
-# Placeholder legal docs — fill in before App Store submission
-cat > web/privacy.html << 'PRIVACYHTML'
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>Privacy Policy</title>
-<style>body{font-family:-apple-system,system-ui;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6}</style>
-</head>
-<body>
-<h1>Privacy Policy</h1>
-<p><strong>Last updated:</strong> [DATE]</p>
-<p>[APP_NAME] ("the App") is developed by [DEVELOPER_NAME]. This policy explains what data the App collects and how it is used.</p>
-<h2>Data Collection</h2>
-<p>[Describe what data the app collects, stores, and transmits. Be specific.]</p>
-<h2>Third-Party Services</h2>
-<p>[List any third-party SDKs: analytics, crash reporting, etc. Link to their privacy policies.]</p>
-<h2>Contact</h2>
-<p>[CONTACT_EMAIL]</p>
-</body>
-</html>
-PRIVACYHTML
-cat > web/terms.html << 'TERMSHTML'
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>Terms of Service</title>
-<style>body{font-family:-apple-system,system-ui;max-width:700px;margin:40px auto;padding:0 20px;line-height:1.6}</style>
-</head>
-<body>
-<h1>Terms of Service</h1>
-<p><strong>Last updated:</strong> [DATE]</p>
-<p>[APP_NAME] is provided by [DEVELOPER_NAME]. By using the App, you agree to these terms.</p>
-<h2>Usage</h2>
-<p>[Standard terms. Customize per app.]</p>
-<h2>Contact</h2>
-<p>[CONTACT_EMAIL]</p>
-</body>
-</html>
-TERMSHTML
+# --- Website repo (<app>-web) ---
+# The privacy policy, support page and universal-links file live in their own public repo, created
+# locally here. Putting it on GitHub is a separate step: create-web.sh --publish.
+export APP_NAME BUNDLE_ID TEAM_ID ORG WEB_DOMAIN="${WEB_DOMAIN:-}" WORKERS_SUBDOMAIN="${WORKERS_SUBDOMAIN:-}"
+export DEVELOPER_NAME="${DEVELOPER_NAME:-}" CONTACT_EMAIL="${CONTACT_EMAIL:-}"
+bash "$SCRIPT_DIR/create-web.sh" "$REPO_NAME"
+WEB_URL="$(bash "$SCRIPT_DIR/create-web.sh" --url "$REPO_NAME")"
 # --- Fastlane metadata directory ---
 # ASC character limits: name 30, subtitle 30, description 4000,
 # keywords 100 (comma-separated, no spaces after commas),
@@ -994,11 +948,11 @@ METADESC
 cat > fastlane/metadata/en-US/keywords.txt << 'KEYWORDS'
 KEYWORDS
 echo "Initial release." > fastlane/metadata/en-US/release_notes.txt
-echo "https://$ORG.github.io/$WEB_REPO/privacy.html" > fastlane/metadata/en-US/privacy_url.txt
-echo "https://$ORG.github.io/$WEB_REPO/" > fastlane/metadata/en-US/support_url.txt
+echo "$WEB_URL/privacy.html" > fastlane/metadata/en-US/privacy_url.txt
+echo "$WEB_URL/" > fastlane/metadata/en-US/support_url.txt
 cat > fastlane/metadata/en-US/promotional_text.txt << 'PROMO'
 PROMO
-echo "https://$ORG.github.io/$WEB_REPO/" > fastlane/metadata/en-US/marketing_url.txt
+echo "$WEB_URL/" > fastlane/metadata/en-US/marketing_url.txt
 # --- Fastlane Deliverfile ---
 cat > fastlane/Deliverfile << 'DELIVERFILE'
 app_identifier CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
@@ -1200,7 +1154,7 @@ xcodegen generate --quiet
 git add -A
 git commit -m "chore: bootstrap $APP_NAME project" -m "XcodeGen project, Fastlane CI/CD, GitHub Actions workflows,
 SwiftLint, Lefthook pre-commit hooks, Dependabot, privacy manifest,
-Claude Code hooks and slash commands, legal doc templates."
+Claude Code hooks and slash commands."
 git log --oneline -1 >/dev/null || { echo "❌ Initial commit failed"; exit 1; }
 echo "✓ Initial commit created"
 # --- Create GitHub repo and push ---
@@ -1227,6 +1181,10 @@ echo "   2. Create app record in App Store Connect"
 echo "   3. Create provisioning profile for $BUNDLE_ID"
 echo "   4. Add GitHub Secrets (see Phase 1 in ios-project-playbook.md)"
 echo "   5. Copy .env.fastlane (same ASC key values as your other apps) into the project root: fastlane and scripts/asc-query.rb need it"
-echo "   6. Create the public repo $ORG/$WEB_REPO, move web/*.html into it, and turn on GitHub Pages there (main, /)"
+echo "   6. Fill in the pages in ../$WEB_REPO/public, commit, then publish the site and connect the repo in Cloudflare (getting-started.md, \"Publish the website\"):"
+echo "      bash $(printf '%q' "$SCRIPT_DIR/create-web.sh") --publish $REPO_NAME"
+if [[ "$WEB_URL" == *YOUR_SUBDOMAIN* ]]; then
+  echo "      The site has no address yet: replace YOUR_SUBDOMAIN in fastlane/metadata/en-US/*_url.txt and in ../$WEB_REPO (AGENTS.md, README.md)"
+fi
 echo "   7. Open AGENTS.md (CLAUDE.md links to it) and fill in its project-specific sections (core problem, tech stack, etc.)"
 echo ""

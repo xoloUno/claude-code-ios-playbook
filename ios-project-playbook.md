@@ -82,7 +82,8 @@ bash '_playbook/bootstrap.sh'
 - Lefthook pre-commit hooks (SwiftLint, Gitleaks, conventional commit validation)
 - Claude Code hooks (auto-lint on every file edit)
 - Claude Code slash commands (`/feature`, `/test`, `/review`)
-- Website and legal page templates in `web/`, to move into a public `<app>-web` repo
+- A second local repo, `<app>-web`, for the public website: support page, privacy policy, terms
+  and universal-links file (`create-web.sh`)
 - Fastlane metadata directory for future automation
 - Release notes draft file
 - Proper .gitignore
@@ -1458,8 +1459,8 @@ later if you need them.
 **Legal & Hosting:**
 - [ ] Privacy policy finalized in `privacy.html` — all placeholders replaced
 - [ ] Terms of service finalized in `terms.html`
-- [ ] Both pages live in the public `<app>-web` repo, served from its `main` (GitHub Pages,
-      or the custom domain's host); see `legal-urls.md`
+- [ ] Both pages live in the public `<app>-web` repo, which Cloudflare publishes from its
+      `main`; see `legal-urls.md`
 - [ ] Both URLs verified accessible (`/preflight` checks every metadata URL)
 
 **App Store Connect:**

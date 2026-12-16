@@ -268,8 +268,8 @@
 +
 +8. **Universal links** — Skip if no entitlements file lists an `applinks:` domain. For each one,
 +   `curl -s -w '\n%{http_code}' https://<domain>/.well-known/apple-app-site-association` (no
-+   `-L`: Apple doesn't follow redirects) must return 200 and JSON whose `appIDs` include this
-+   app's `<TEAM_ID>.<BUNDLE_ID>`. FAIL on a redirect or an HTML page: a site without a 404 page
++   `-L`: Apple doesn't follow redirects) must return 200 and JSON with this app's
++   `<TEAM_ID>.<BUNDLE_ID>` in an `appIDs` or `appID` entry under `applinks.details`. FAIL on a redirect or an HTML page: a site without a 404 page
 +   answers 200 with its home page. Fix it in `<app>-web`.
  
 @@ -58,2 +72,3 @@
@@ -715,7 +715,7 @@
  4. Push to a feature/fix branch, not `main`
 --- a/.claude/rules/legal-urls.md
 +++ b/.claude/rules/legal-urls.md
-@@ -11,2 +11,23 @@
+@@ -11,2 +11,25 @@
  legal pages for multiple apps under one domain.
 +
 +**Every app has two repos, cloned side by side:** `<app>-app` (private, the code) and
@@ -727,9 +727,11 @@
 +- **Publishing:** Cloudflare serves the web repo, and merging to its `main` publishes the site, so
 +  that merge needs the user. Don't put app pages in the app repo's `docs/`: GitHub Pages doesn't
 +  serve private repos on a free plan, so they return 404.
-+- **No web repo yet:** `$PLAYBOOK_HOME/create-web.sh <app>-app` creates one locally (bootstrap
-+  does this for a new app). Its `--publish` step creates the public GitHub repo, so ask first.
-+- **Changing the domain:** set it up in Cloudflare, then run the update script below.
++- **No web repo yet:** `APP_NAME=<name> BUNDLE_ID=<id> bash "$PLAYBOOK_HOME"/create-web.sh <app>-app`
++  creates one locally (bootstrap does this for a new app). Its `--publish` step creates the public GitHub repo, so ask first.
++- **Changing the domain:** set it up in Cloudflare, then run the update script below. If the app has
++  universal links, check the association file on the new host, then add the new `applinks:` domain
++  to the entitlement. Keep the old domain while its links are in use.
 +- **Renaming a web repo** that GitHub Pages serves breaks links in shipped builds, because GitHub
 +  doesn't redirect Pages addresses.
 +
@@ -739,7 +741,7 @@
 +The older `…/dev/stdevapps/` returns 404. An app with auto-renewable subscriptions needs a
 +working Terms of Use (EULA) link in its description (Guideline 3.1.2).
  
-@@ -88,5 +109,7 @@
+@@ -88,5 +111,7 @@
  # 2. Per-locale URL files. Iterate actual locale dirs so we don't hardcode
 -#    a list that drifts from reality.
 +#    a list that drifts from reality. review_information/ holds App Review
@@ -748,21 +750,21 @@
  for locale_dir in "$METADATA_DIR"/*/; do
 +  [ "$(basename "$locale_dir")" = review_information ] && continue
    printf '%s' "$BASE_URL/privacy.html" > "$locale_dir/privacy_url.txt"
-@@ -101,2 +124,4 @@
+@@ -101,2 +126,4 @@
  #    matches only URLs ending in /privacy.html or /terms.html.
 +#    `-i.bak` + rm works with both BSD (macOS) and GNU (Linux, CI) sed;
 +#    `-i ''` is BSD-only.
  DESC_COUNT=0
-@@ -105,3 +130,3 @@
+@@ -105,3 +132,3 @@
    [ -f "$desc" ] || continue
 -  sed -E -i '' \
 +  sed -E -i.bak \
      -e "s|https://[^[:space:]]+/privacy\\.html|$BASE_URL/privacy.html|g" \
-@@ -109,2 +134,3 @@
+@@ -109,2 +136,3 @@
      "$desc"
 +  rm -f "$desc.bak"
    DESC_COUNT=$((DESC_COUNT + 1))
-@@ -147 +173,2 @@
+@@ -147 +175,2 @@
    to verify state.
 +- **The script must run under both BSD and GNU sed** — cloud sessions and CI use GNU.
 --- a/.claude/rules/metadata-translation.md

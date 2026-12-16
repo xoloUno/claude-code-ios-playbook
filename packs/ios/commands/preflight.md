@@ -53,8 +53,8 @@ Steps:
 
 8. **Universal links** — Skip if no entitlements file lists an `applinks:` domain. For each one,
    `curl -s -w '\n%{http_code}' https://<domain>/.well-known/apple-app-site-association` (no
-   `-L`: Apple doesn't follow redirects) must return 200 and JSON whose `appIDs` include this
-   app's `<TEAM_ID>.<BUNDLE_ID>`. FAIL on a redirect or an HTML page: a site without a 404 page
+   `-L`: Apple doesn't follow redirects) must return 200 and JSON with this app's
+   `<TEAM_ID>.<BUNDLE_ID>` in an `appIDs` or `appID` entry under `applinks.details`. FAIL on a redirect or an HTML page: a site without a 404 page
    answers 200 with its home page. Fix it in `<app>-web`.
 
 Present results as a PASS / FAIL / WARN table:

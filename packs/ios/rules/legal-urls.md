@@ -19,9 +19,11 @@ only the links: `LegalURLs.swift`, the metadata URL files and the associated-dom
 - **Publishing:** Cloudflare serves the web repo, and merging to its `main` publishes the site, so
   that merge needs the user. Don't put app pages in the app repo's `docs/`: GitHub Pages doesn't
   serve private repos on a free plan, so they return 404.
-- **No web repo yet:** `$PLAYBOOK_HOME/create-web.sh <app>-app` creates one locally (bootstrap
-  does this for a new app). Its `--publish` step creates the public GitHub repo, so ask first.
-- **Changing the domain:** set it up in Cloudflare, then run the update script below.
+- **No web repo yet:** `APP_NAME=<name> BUNDLE_ID=<id> bash "$PLAYBOOK_HOME"/create-web.sh <app>-app`
+  creates one locally (bootstrap does this for a new app). Its `--publish` step creates the public GitHub repo, so ask first.
+- **Changing the domain:** set it up in Cloudflare, then run the update script below. If the app has
+  universal links, check the association file on the new host, then add the new `applinks:` domain
+  to the entitlement. Keep the old domain while its links are in use.
 - **Renaming a web repo** that GitHub Pages serves breaks links in shipped builds, because GitHub
   doesn't redirect Pages addresses.
 

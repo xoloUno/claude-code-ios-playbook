@@ -193,7 +193,7 @@ bash '_playbook/bootstrap.sh'
 
 Followed by a list of manual steps. If you see any red error text, something went wrong — the error message usually tells you what.
 
-**What just happened:** The script created a `MyApp/` folder inside your Code folder with an Xcode project, Fastlane config, GitHub Actions workflows, SwiftLint config, pre-commit hooks, and legal doc templates. It also created a GitHub repo and pushed everything to it.
+**What just happened:** The script created a `MyApp/` folder inside your Code folder with an Xcode project, Fastlane config, GitHub Actions workflows, SwiftLint config, and pre-commit hooks. It also created a GitHub repo and pushed everything to it, plus a local `MyApp-web/` folder for the app's website.
 
 ### Step 3: Set up the pre-commit hooks
 
@@ -353,14 +353,17 @@ ASC_KEY_FILEPATH=~/Documents/Xcode/AuthKey_YOUR_ASC_KEY_ID.p8
   `.claude/settings.local.json`: `{"permissions": {"allow": ["Bash(scripts/fastlane.sh:*)"]}}`.
   You still approve every upload in chat.
 
-**6. Publish the legal pages**
-- The app repo is private, and GitHub Pages serves private repos only on paid plans
-- Create a public repo named `<app>-web` (`kendibah-app` → `kendibah-web`) and move the files
-  from the app's `web/` folder into its root
-- In that repo: Settings → Pages → Deploy from a branch → `main`, folder `/` → Save
-- The metadata URLs bootstrap wrote already point at `https://<org>.github.io/<app>-web/`
-- With a custom domain later, see `legal-urls.md` (Kendibah serves kendibah.com from its web
-  repo through Cloudflare Pages)
+**6. Publish the website**
+- Bootstrap also created `<app>-web` next to the app (`kendibah-app` → `kendibah-web`): the
+  support page, privacy policy, terms and universal-links file. It exists only on your Mac.
+- Replace the `[bracketed]` text in its `public/` folder and commit
+- Put it on GitHub as a public repo: `bash _playbook/create-web.sh --publish myapp-app`
+- In the Cloudflare dashboard: Workers & Pages → Create → import the repo. Leave the build command
+  empty; the deploy command is `npx wrangler deploy`. Every merge to `main` then publishes
+- With a custom domain: the Worker → Settings → Domains & Routes → Add → Custom domain. Set
+  `WEB_DOMAIN` in `.env.project` before bootstrapping, or see `legal-urls.md` to change it later
+- For an existing app with no web repo, with `.env.playbook` filled in:
+  `APP_NAME="MyApp" BUNDLE_ID="com.example.myapp" bash _playbook/create-web.sh myapp-app`
 
 ---
 

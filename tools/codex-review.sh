@@ -14,11 +14,12 @@
 #
 # The model is Codex's own default (`model` in ~/.codex/config.toml, else the CLI's), so reviews
 # follow it when it changes. Effort is set here, because that default can be low.
+# Medium is a trial that began 2026-12-16; it was high before.
 #
 # Overrides: CODEX_BIN, CODEX_MODEL, CODEX_EFFORT, CODEX_TIER.
 set -euo pipefail
 CODEX="${CODEX_BIN:-/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex}"
-EFFORT="${CODEX_EFFORT:-high}"
+EFFORT="${CODEX_EFFORT:-medium}"
 TIER="${CODEX_TIER:-priority}"
 DENY_READ=("$HOME/Documents" "$HOME/Desktop" "$HOME/Downloads" "$HOME/Library/Mobile Documents"
            "$HOME/Library/Mail" "$HOME/Library/Messages" "$HOME/.ssh" "$HOME/.aws")

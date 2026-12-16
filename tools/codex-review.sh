@@ -12,10 +12,12 @@
 # Its final message lands in /private/tmp/codex-reviews/<name>-<time>/review.md. Findings
 # are inputs, not approvals.
 #
+# The model is Codex's own default (`model` in ~/.codex/config.toml, else the CLI's), so reviews
+# follow it when it changes. Effort is set here, because that default can be low.
+#
 # Overrides: CODEX_BIN, CODEX_MODEL, CODEX_EFFORT, CODEX_TIER.
 set -euo pipefail
 CODEX="${CODEX_BIN:-/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex}"
-MODEL="${CODEX_MODEL:-gpt-6.1-sol}"
 EFFORT="${CODEX_EFFORT:-high}"
 TIER="${CODEX_TIER:-priority}"
 DENY_READ=("$HOME/Documents" "$HOME/Desktop" "$HOME/Downloads" "$HOME/Library/Mobile Documents"
@@ -51,11 +53,11 @@ cp "$PROMPT_FILE" "$OUT/prompt.md"
 [[ -n "$REPO_ROOT" ]] && printf '\n\nThe repository under review is %s. Your working folder is an empty scratch folder; read the repository with `git -C %s ...` and absolute paths.\n' \
   "$REPO_ROOT" "$REPO_ROOT" >> "$OUT/prompt.md"
 
-echo "codex: $("$CODEX" --version) | out: $OUT"
+echo "codex: $("$CODEX" --version) | model: ${CODEX_MODEL:-Codex default} | out: $OUT"
 start=$(date +%s)
 set +e
 "$CODEX" exec \
-  -m "$MODEL" -c "model_reasoning_effort=$EFFORT" -c "service_tier=$TIER" \
+  ${CODEX_MODEL:+-m "$CODEX_MODEL"} -c "model_reasoning_effort=$EFFORT" -c "service_tier=$TIER" \
   -c 'default_permissions="playbook-review"' \
   -c 'permissions.playbook-review.extends=":workspace"' \
   -c "permissions.playbook-review.filesystem={$deny}" \

@@ -28,6 +28,21 @@ signal during multi-version skips.
 
 ---
 
+## 2026-12-16 — Codex reviews use Codex's default model
+
+No plugin version bump: the script runs from `$PLAYBOOK_HOME`.
+
+- **`tools/codex-review.sh`** no longer names a model. Reviews use the `model` in
+  `~/.codex/config.toml`, or the CLI's own default when that isn't set. The old fixed model fell
+  behind, and some ChatGPT accounts refused it. Effort stays high, and `CODEX_MODEL` still picks
+  a model for one run.
+
+**Files affected:** `tools/codex-review.sh`.
+
+**What to do in your project:** nothing. Pulling the playbook is enough.
+
+---
+
 ## 2026-12-16 — Claude implements by default; Cursor retired as a delegate
 
 No plugin version bump: installed plugins and composed projects get the core line with the next

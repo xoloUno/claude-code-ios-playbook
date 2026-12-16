@@ -16,11 +16,16 @@
 # follow it when it changes. Effort is set here, because that default can be low.
 # Medium is a trial that began 2026-12-16; it was high before.
 #
-# Overrides: CODEX_BIN, CODEX_MODEL, CODEX_EFFORT, CODEX_TIER.
+# The model that ran comes from Codex's own session log. It's printed, added to the end of
+# review.md, and kept in REVIEW_LOG, one line per review; a changed default prints a warning.
+# If Codex changes its log format the model reads "unknown", and the review still counts.
+#
+# Overrides: CODEX_BIN, CODEX_MODEL, CODEX_EFFORT, CODEX_TIER, CODEX_REVIEW_LOG.
 set -euo pipefail
 CODEX="${CODEX_BIN:-/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex}"
 EFFORT="${CODEX_EFFORT:-medium}"
 TIER="${CODEX_TIER:-priority}"
+REVIEW_LOG="${CODEX_REVIEW_LOG:-$HOME/.config/playbook/codex-reviews.tsv}"
 DENY_READ=("$HOME/Documents" "$HOME/Desktop" "$HOME/Downloads" "$HOME/Library/Mobile Documents"
            "$HOME/Library/Mail" "$HOME/Library/Messages" "$HOME/.ssh" "$HOME/.aws")
 
@@ -69,9 +74,10 @@ rc=$?
 set -e
 secs=$(( $(date +%s) - start ))
 
-python3 - "$OUT/run.jsonl" "$rc" "$secs" <<'EOF'
-import json, sys
-path, rc, secs = sys.argv[1], sys.argv[2], sys.argv[3]
+python3 - "$OUT" "$rc" "$secs" "$NAME" "$REVIEW_LOG" "${CODEX_MODEL:+override}" <<'EOF'
+import glob, json, os, sys, time
+out, rc, secs, name, log, override = sys.argv[1:]
+path = f"{out}/run.jsonl"
 tools = 0; usage = {}; thread = "?"; failed = None
 for line in open(path):
     try: o = json.loads(line)
@@ -85,5 +91,37 @@ for line in open(path):
 print(f"exit={rc} secs={secs} thread={thread} tool_items={tools} "
       f"in={usage.get('input_tokens')} out={usage.get('output_tokens')} reasoning={usage.get('reasoning_output_tokens')}")
 if failed: print("FAILED:", failed)
+
+# The --json stream doesn't name the model; the session log's turn_context entries do.
+ran = []
+home = os.environ.get("CODEX_HOME") or os.path.expanduser("~/.codex")
+for f in glob.glob(f"{home}/sessions/*/*/*/*{glob.escape(thread)}.jsonl"):
+    for line in open(f, errors="replace"):
+        try: o = json.loads(line)
+        except Exception: continue
+        if not isinstance(o, dict) or o.get("type") != "turn_context": continue
+        p = o.get("payload") or {}
+        pair = (p.get("model") or "unknown", p.get("effort") or "unknown")
+        if pair not in ran: ran.append(pair)
+model = "+".join(dict.fromkeys(m for m, _ in ran)) or "unknown"
+effort = "+".join(dict.fromkeys(e for _, e in ran)) or "unknown"
+source = override or "default"
+print(f"model={model} effort={effort} source={source}")
+
+review = f"{out}/review.md"
+if os.path.exists(review) and os.path.getsize(review):
+    with open(review, "a") as f: f.write(f"\n\n_Reviewed by Codex: {model}, {effort} effort._\n")
+    try:
+        previous = None
+        if os.path.exists(log):
+            for line in open(log, errors="replace"):
+                row = line.rstrip("\n").split("\t")
+                if len(row) == 5 and row[4] == "default" and row[2] != "unknown": previous = row[2]
+        if source == "default" and "unknown" not in model and previous and previous != model:
+            print(f"⚠ Codex's default model changed since the last review: {previous} → {model}. Tell the user.")
+        os.makedirs(os.path.dirname(os.path.abspath(log)), exist_ok=True)
+        with open(log, "a") as f:
+            f.write("\t".join([time.strftime("%Y-%m-%dT%H:%M:%S%z"), name, model, effort, source]) + "\n")
+    except OSError as e: print(f"⚠ couldn't update {log}: {e}")
 EOF
 [[ -s "$OUT/review.md" ]] && echo "review: $OUT/review.md" || { echo "✗ no review text; see $OUT/stderr.txt" >&2; exit 1; }

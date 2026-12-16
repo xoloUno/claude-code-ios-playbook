@@ -28,6 +28,26 @@ signal during multi-version skips.
 
 ---
 
+## 2026-12-16 — Plugin `v1.8.0` — the app and website repo split
+
+Bumps `.claude-plugin/plugin.json` from `1.7.1` to `1.8.0`; the merge commit gets the tag
+`playbook--v1.8.0`. Also carries the core change in "Claude implements by default" below.
+
+- **`legal-urls.md`** describes one layout for every app: `<app>-app` (private, code) and
+  `<app>-web` (public, website, on Cloudflare), and what changes where. GitHub Pages is out.
+- **`/preflight`** gains a universal-links check: the file must be JSON, served without a redirect,
+  and name the app.
+- **`CLAUDE-TEMPLATE.md`** gains a **Website** line in Project Overview, filled in by bootstrap.
+
+**Files affected:** `packs/ios/rules/legal-urls.md`, `packs/ios/commands/preflight.md`,
+`CLAUDE-TEMPLATE.md`, `bootstrap.sh`.
+
+**What to do in your project:** `/playbook:upgrade`, then copy the **Website** line from
+`CLAUDE-TEMPLATE.md` into your project-owned part of `AGENTS.md` and fill it in. If your pages live
+in the app repo or a differently named one, move them to `<app>-web`.
+
+---
+
 ## 2026-12-16 — Every app gets a public `<app>-web` repo
 
 No plugin version bump: nothing composed changes. The rule and the `AGENTS.md` pointer follow in

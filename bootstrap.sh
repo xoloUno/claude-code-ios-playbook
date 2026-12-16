@@ -1120,6 +1120,9 @@ sed -e "s|\[APP_NAME\]|$APP_NAME|g" \
     -e "s|\[com\.example\.appname\]|$BUNDLE_ID|g" \
     -e "s|\[appname\]|$APP_NAME_LOWER|g" \
     -e "s|\[REPO_NAME\]|$REPO_NAME|g" \
+    -e "s|\[WEB_REPO\]|$WEB_REPO|g" \
+    -e "s|\[WEB_URL\]|$WEB_URL|g" \
+    -e "s|\[ORG\]|$ORG|g" \
     -e "s|YOUR_TEAM_ID|$TEAM_ID|g" \
     "$TEMPLATE" > AGENTS.md
 require_file AGENTS.md
@@ -1184,7 +1187,7 @@ echo "   5. Copy .env.fastlane (same ASC key values as your other apps) into the
 echo "   6. Fill in the pages in ../$WEB_REPO/public, commit, then publish the site and connect the repo in Cloudflare (getting-started.md, \"Publish the website\"):"
 echo "      bash $(printf '%q' "$SCRIPT_DIR/create-web.sh") --publish $REPO_NAME"
 if [[ "$WEB_URL" == *YOUR_SUBDOMAIN* ]]; then
-  echo "      The site has no address yet: replace YOUR_SUBDOMAIN in fastlane/metadata/en-US/*_url.txt and in ../$WEB_REPO (AGENTS.md, README.md)"
+  echo "      The site has no address yet: replace YOUR_SUBDOMAIN in AGENTS.md, fastlane/metadata/en-US/*_url.txt and in ../$WEB_REPO (AGENTS.md, README.md)"
 fi
 echo "   7. Open AGENTS.md (CLAUDE.md links to it) and fill in its project-specific sections (core problem, tech stack, etc.)"
 echo ""

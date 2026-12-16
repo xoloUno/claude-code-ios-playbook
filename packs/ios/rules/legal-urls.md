@@ -10,15 +10,24 @@ when the host changes.
 free GitHub Pages to custom domain at launch, hosting subscription expiration, consolidating
 legal pages for multiple apps under one domain.
 
-**Host the pages in a separate public `<app>-web` repo** (`kendibah-app` → `kendibah-web`). App
-repos are private, and GitHub Pages serves private repos only on paid plans, so pages in the
-app repo's `docs/` return 404. The web repo holds `index.html` (the support and marketing
-URL, which must link to a contact address), `privacy.html` and `terms.html`. Bootstrap writes
-those templates to `web/` and points the URLs at `https://<org>.github.io/<app>-web/`; move
-them into the web repo with GitHub Pages serving `main` `/`. With a custom domain, host the
-web repo where the domain lives (kendibah.com: Cloudflare Pages from `main`, output `/`, no
-build), then run the update script below. Merging to the web repo's `main` publishes the site.
-`/preflight` checks that every URL returns 200.
+**Every app has two repos, cloned side by side:** `<app>-app` (private, the code) and
+`<app>-web` (public, the website). The web repo holds the landing and support page
+(`index.html`, which must show a contact address), `privacy.html`, `terms.html` and
+`.well-known/apple-app-site-association`. Change them there, never in the app repo, which keeps
+only the links: `LegalURLs.swift`, the metadata URL files and the associated-domains entitlement.
+
+- **Publishing:** Cloudflare serves the web repo, and merging to its `main` publishes the site, so
+  that merge needs the user. Don't put app pages in the app repo's `docs/`: GitHub Pages doesn't
+  serve private repos on a free plan, so they return 404.
+- **No web repo yet:** `APP_NAME=<name> BUNDLE_ID=<id> bash "$PLAYBOOK_HOME"/create-web.sh <app>-app`
+  creates one locally (bootstrap does this for a new app). Its `--publish` step creates the public GitHub repo, so ask first.
+- **Changing the domain:** set it up in Cloudflare, then run the update script below. If the app has
+  universal links, check the association file on the new host, then add the new `applinks:` domain
+  to the entitlement. Keep the old domain while its links are in use.
+- **Renaming a web repo** that GitHub Pages serves breaks links in shipped builds, because GitHub
+  doesn't redirect Pages addresses.
+
+`/preflight` checks that every URL returns 200 and that the universal-links file is valid.
 
 **Apple's Standard EULA** is `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`.
 The older `…/dev/stdevapps/` returns 404. An app with auto-renewable subscriptions needs a

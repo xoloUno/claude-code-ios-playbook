@@ -51,6 +51,12 @@ Steps:
    must print 200. FAIL on anything else and list the URL: a private repo's GitHub Pages and
    Apple's retired `stdevapps` EULA path both return 404 (see `legal-urls.md`).
 
+8. **Universal links** — Skip if no entitlements file lists an `applinks:` domain. For each one,
+   `curl -s -w '\n%{http_code}' https://<domain>/.well-known/apple-app-site-association` (no
+   `-L`: Apple doesn't follow redirects) must return 200 and JSON with this app's
+   `<TEAM_ID>.<BUNDLE_ID>` in an `appIDs` or `appID` entry under `applinks.details`. FAIL on a redirect or an HTML page: a site without a 404 page
+   answers 200 with its home page. Fix it in `<app>-web`.
+
 Present results as a PASS / FAIL / WARN table:
 
 ```

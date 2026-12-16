@@ -257,7 +257,7 @@
 +   - `/deploy` and `/release` run from `main`: on `main` this passes; on any other branch,
 +     WARN that its PR must merge first
     - Branch should be pushed and up-to-date with origin
-@@ -44,2 +46,8 @@
+@@ -44,2 +46,14 @@
     number likely needs a bump.
 +
 +7. **Links resolve** — Collect every unique `https://` URL from the `*_url.txt` files and
@@ -265,8 +265,14 @@
 +   `LegalURLs.swift` if it exists. For each, `curl -sL -o /dev/null -w '%{http_code}' <url>`
 +   must print 200. FAIL on anything else and list the URL: a private repo's GitHub Pages and
 +   Apple's retired `stdevapps` EULA path both return 404 (see `legal-urls.md`).
++
++8. **Universal links** — Skip if no entitlements file lists an `applinks:` domain. For each one,
++   `curl -s -w '\n%{http_code}' https://<domain>/.well-known/apple-app-site-association` (no
++   `-L`: Apple doesn't follow redirects) must return 200 and JSON with this app's
++   `<TEAM_ID>.<BUNDLE_ID>` in an `appIDs` or `appID` entry under `applinks.details`. FAIL on a redirect or an HTML page: a site without a 404 page
++   answers 200 with its home page. Fix it in `<app>-web`.
  
-@@ -58,2 +66,3 @@
+@@ -58,2 +72,3 @@
  | Build number | ✅ PASS | 71 (no existing tag) |
 +| Links | ✅ PASS | 4 unique URLs return 200 |
  
@@ -709,24 +715,33 @@
  4. Push to a feature/fix branch, not `main`
 --- a/.claude/rules/legal-urls.md
 +++ b/.claude/rules/legal-urls.md
-@@ -11,2 +11,16 @@
+@@ -11,2 +11,25 @@
  legal pages for multiple apps under one domain.
 +
-+**Host the pages in a separate public `<app>-web` repo** (`kendibah-app` → `kendibah-web`). App
-+repos are private, and GitHub Pages serves private repos only on paid plans, so pages in the
-+app repo's `docs/` return 404. The web repo holds `index.html` (the support and marketing
-+URL, which must link to a contact address), `privacy.html` and `terms.html`. Bootstrap writes
-+those templates to `web/` and points the URLs at `https://<org>.github.io/<app>-web/`; move
-+them into the web repo with GitHub Pages serving `main` `/`. With a custom domain, host the
-+web repo where the domain lives (kendibah.com: Cloudflare Pages from `main`, output `/`, no
-+build), then run the update script below. Merging to the web repo's `main` publishes the site.
-+`/preflight` checks that every URL returns 200.
++**Every app has two repos, cloned side by side:** `<app>-app` (private, the code) and
++`<app>-web` (public, the website). The web repo holds the landing and support page
++(`index.html`, which must show a contact address), `privacy.html`, `terms.html` and
++`.well-known/apple-app-site-association`. Change them there, never in the app repo, which keeps
++only the links: `LegalURLs.swift`, the metadata URL files and the associated-domains entitlement.
++
++- **Publishing:** Cloudflare serves the web repo, and merging to its `main` publishes the site, so
++  that merge needs the user. Don't put app pages in the app repo's `docs/`: GitHub Pages doesn't
++  serve private repos on a free plan, so they return 404.
++- **No web repo yet:** `APP_NAME=<name> BUNDLE_ID=<id> bash "$PLAYBOOK_HOME"/create-web.sh <app>-app`
++  creates one locally (bootstrap does this for a new app). Its `--publish` step creates the public GitHub repo, so ask first.
++- **Changing the domain:** set it up in Cloudflare, then run the update script below. If the app has
++  universal links, check the association file on the new host, then add the new `applinks:` domain
++  to the entitlement. Keep the old domain while its links are in use.
++- **Renaming a web repo** that GitHub Pages serves breaks links in shipped builds, because GitHub
++  doesn't redirect Pages addresses.
++
++`/preflight` checks that every URL returns 200 and that the universal-links file is valid.
 +
 +**Apple's Standard EULA** is `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`.
 +The older `…/dev/stdevapps/` returns 404. An app with auto-renewable subscriptions needs a
 +working Terms of Use (EULA) link in its description (Guideline 3.1.2).
  
-@@ -88,5 +102,7 @@
+@@ -88,5 +111,7 @@
  # 2. Per-locale URL files. Iterate actual locale dirs so we don't hardcode
 -#    a list that drifts from reality.
 +#    a list that drifts from reality. review_information/ holds App Review
@@ -735,21 +750,21 @@
  for locale_dir in "$METADATA_DIR"/*/; do
 +  [ "$(basename "$locale_dir")" = review_information ] && continue
    printf '%s' "$BASE_URL/privacy.html" > "$locale_dir/privacy_url.txt"
-@@ -101,2 +117,4 @@
+@@ -101,2 +126,4 @@
  #    matches only URLs ending in /privacy.html or /terms.html.
 +#    `-i.bak` + rm works with both BSD (macOS) and GNU (Linux, CI) sed;
 +#    `-i ''` is BSD-only.
  DESC_COUNT=0
-@@ -105,3 +123,3 @@
+@@ -105,3 +132,3 @@
    [ -f "$desc" ] || continue
 -  sed -E -i '' \
 +  sed -E -i.bak \
      -e "s|https://[^[:space:]]+/privacy\\.html|$BASE_URL/privacy.html|g" \
-@@ -109,2 +127,3 @@
+@@ -109,2 +136,3 @@
      "$desc"
 +  rm -f "$desc.bak"
    DESC_COUNT=$((DESC_COUNT + 1))
-@@ -147 +166,2 @@
+@@ -147 +175,2 @@
    to verify state.
 +- **The script must run under both BSD and GNU sed** — cloud sessions and CI use GNU.
 --- a/.claude/rules/metadata-translation.md

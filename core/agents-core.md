@@ -120,8 +120,8 @@ plan restrictions. Verifying them is not authorization to change them.
   with the same bar instead, and say in the PR which reviewer ran. Code a delegate wrote is
   never reviewed by a model from the same vendor, so `/code-review` is also the merge review
   for code Codex wrote.
-- To delegate implementation to another local agent, follow
-  `"$PLAYBOOK_HOME"/tools/delegating.md`.
+- Implement the work yourself. Delegate implementation to another local agent only when the
+  user asks, following `"$PLAYBOOK_HOME"/tools/delegating.md`.
 
 ### Handoffs and records
 - Anything that needs the user goes in `MANUAL-TASKS.md` at the repository root, not only in

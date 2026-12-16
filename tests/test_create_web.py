@@ -13,7 +13,8 @@ GIT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
        "GIT_CONFIG_GLOBAL": os.devnull}
 APP = {"APP_NAME": "Salt & Pepper", "BUNDLE_ID": "com.example.demo", "TEAM_ID": "ABCDE12345",
-       "ORG": "ExampleOrg", "DEVELOPER_NAME": "Pat Example", "DEVELOPER_EMAIL": "pat@example.com",
+       "ORG": "ExampleOrg", "DEVELOPER_NAME": "Pat Example", "DEVELOPER_EMAIL": "private@example.com",
+       "CONTACT_EMAIL": "help@example.com",
        "WEB_DOMAIN": "", "WORKERS_SUBDOMAIN": "example"}
 
 
@@ -65,8 +66,9 @@ class CreateWebTest(unittest.TestCase):
         self.assertEqual(self.git("branch", "--show-current").strip(), "main")
         for name in files:
             self.assertIsNone(re.search(r"__[A-Z_]+__", self.read(name)), name)
+            self.assertNotIn("private@example.com", self.read(name), name)
         self.assertIn("<title>Salt &amp; Pepper</title>", self.read("public", "index.html"))
-        self.assertIn('href="mailto:pat@example.com"', self.read("public", "index.html"))
+        self.assertIn('href="mailto:help@example.com"', self.read("public", "index.html"))
         agents = self.read("AGENTS.md")
         self.assertIn("ABCDE12345.com.example.demo", agents)
         self.assertIn("https://demo-web.example.workers.dev", agents)

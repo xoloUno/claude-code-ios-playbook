@@ -39,8 +39,8 @@ the next entry.
   `--publish` creates the public GitHub repo, and an agent needs the owner's OK to run it.
 - **`bootstrap.sh`** calls it in place of writing `web/` into the app repo, and stops if the web
   folder already exists. The metadata URLs use `WEB_DOMAIN`, else the site's `workers.dev` address.
-- **New settings:** `WEB_DOMAIN` in `.env.project` and `WORKERS_SUBDOMAIN` in `.env.playbook`, both
-  optional.
+- **New settings, all optional:** `WEB_DOMAIN` in `.env.project`; `WORKERS_SUBDOMAIN` and
+  `CONTACT_EMAIL` (the public support address) in `.env.playbook`.
 
 **Files affected:** `create-web.sh`, `packs/ios/web-template/`, `bootstrap.sh`, the `.env` examples,
 `getting-started.md`, `ios-project-playbook.md`.

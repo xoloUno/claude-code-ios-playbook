@@ -924,7 +924,7 @@ RELEASE
 # The privacy policy, support page and universal-links file live in their own public repo, created
 # locally here. Putting it on GitHub is a separate step: create-web.sh --publish.
 export APP_NAME BUNDLE_ID TEAM_ID ORG WEB_DOMAIN="${WEB_DOMAIN:-}" WORKERS_SUBDOMAIN="${WORKERS_SUBDOMAIN:-}"
-export DEVELOPER_NAME="${DEVELOPER_NAME:-}" DEVELOPER_EMAIL="${DEVELOPER_EMAIL:-}"
+export DEVELOPER_NAME="${DEVELOPER_NAME:-}" CONTACT_EMAIL="${CONTACT_EMAIL:-}"
 bash "$SCRIPT_DIR/create-web.sh" "$REPO_NAME"
 WEB_URL="$(bash "$SCRIPT_DIR/create-web.sh" --url "$REPO_NAME")"
 # --- Fastlane metadata directory ---
@@ -1181,6 +1181,10 @@ echo "   2. Create app record in App Store Connect"
 echo "   3. Create provisioning profile for $BUNDLE_ID"
 echo "   4. Add GitHub Secrets (see Phase 1 in ios-project-playbook.md)"
 echo "   5. Copy .env.fastlane (same ASC key values as your other apps) into the project root: fastlane and scripts/asc-query.rb need it"
-echo "   6. Fill in the pages in ../$WEB_REPO/public, then publish the site: create-web.sh --publish $REPO_NAME, and connect the repo in Cloudflare"
+echo "   6. Fill in the pages in ../$WEB_REPO/public, commit, then publish the site and connect the repo in Cloudflare (getting-started.md, \"Publish the website\"):"
+echo "      bash $(printf '%q' "$SCRIPT_DIR/create-web.sh") --publish $REPO_NAME"
+if [[ "$WEB_URL" == *YOUR_SUBDOMAIN* ]]; then
+  echo "      The site has no address yet: replace YOUR_SUBDOMAIN in fastlane/metadata/en-US/*_url.txt and in ../$WEB_REPO (AGENTS.md, README.md)"
+fi
 echo "   7. Open AGENTS.md (CLAUDE.md links to it) and fill in its project-specific sections (core problem, tech stack, etc.)"
 echo ""

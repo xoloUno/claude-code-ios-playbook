@@ -14,9 +14,10 @@
 # From the environment:
 #   APP_NAME, BUNDLE_ID   required to create
 #   WEB_DOMAIN            the site's domain, e.g. myapp.com (optional)
-#   ORG, TEAM_ID, DEVELOPER_NAME, DEVELOPER_EMAIL, WORKERS_SUBDOMAIN
+#   ORG, TEAM_ID, DEVELOPER_NAME, CONTACT_EMAIL, WORKERS_SUBDOMAIN
 #                         read from .env.playbook when ORG isn't set
-# DEVELOPER_NAME and DEVELOPER_EMAIL appear on the public pages.
+# DEVELOPER_NAME and CONTACT_EMAIL appear on the public pages. DEVELOPER_EMAIL is never used: it
+# may be personal, and the first commit would keep it in the public history.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -77,7 +78,7 @@ command -v python3 >/dev/null || fail "python3 is required"
 APP_NAME="$APP_NAME" APP_REPO="$APP_REPO" BUNDLE_ID="$BUNDLE_ID" WEB_REPO="$WEB_REPO" \
 WEB_URL="$WEB_URL" WORKER_NAME="$WORKER_NAME" TEAM_ID="${TEAM_ID:-YOUR_TEAM_ID}" \
 DEVELOPER_NAME="${DEVELOPER_NAME:-[DEVELOPER_NAME]}" \
-CONTACT_EMAIL="${DEVELOPER_EMAIL:-[CONTACT_EMAIL]}" YEAR="$(date +%Y)" \
+CONTACT_EMAIL="${CONTACT_EMAIL:-[CONTACT_EMAIL]}" YEAR="$(date +%Y)" \
 python3 - "$TEMPLATE" "$WEB_DIR" <<'PY'
 import html, os, re, shutil, sys
 
@@ -101,4 +102,5 @@ git -C "$WEB_DIR" commit -q -m "feat(site): add the website template for $APP_RE
 echo "✓ $WEB_DIR created ($WEB_URL). It is local only."
 [[ "$WEB_URL" != *YOUR_SUBDOMAIN* ]] \
   || echo "⚠️  No WEB_DOMAIN or WORKERS_SUBDOMAIN is set, so the site's links hold a placeholder address."
-echo "  Replace the [bracketed] text in public/, commit, then publish with: create-web.sh --publish $APP_REPO"
+echo "  Replace the [bracketed] text in public/, commit, then publish with:"
+echo "  bash $(printf '%q' "$SCRIPT_DIR/create-web.sh") --publish $APP_REPO"

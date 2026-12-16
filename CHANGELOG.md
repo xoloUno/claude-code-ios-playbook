@@ -37,8 +37,12 @@ No plugin version bump: the script runs from `$PLAYBOOK_HOME`.
   behind, and some ChatGPT accounts refused it. `CODEX_MODEL` still picks a model for one
   run.
 - **Effort is now medium**, as a trial; it was high. `CODEX_EFFORT=high` restores it for one run.
+- **Each review records the model that ran.** The script reads it from Codex's session log, prints
+  it, and adds it to the end of `review.md`. It also keeps one line per review in
+  `~/.config/playbook/codex-reviews.tsv`, and prints a warning when the default model differs
+  from the last review's.
 
-**Files affected:** `tools/codex-review.sh`.
+**Files affected:** `tools/codex-review.sh`, `tests/test_codex_review.py`.
 
 **What to do in your project:** nothing. Pulling the playbook is enough.
 
